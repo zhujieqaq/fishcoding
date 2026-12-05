@@ -17,37 +17,55 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { Link } from '@tanstack/react-router'
-import { ArrowRight } from 'lucide-react'
+import { ArrowUpRight, BookOpen, ChevronRight } from 'lucide-react'
+import type { JSX } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { Button } from '@/components/ui/button'
+import { useStatus } from '@/hooks/use-status'
 
 interface HeroButtonsProps {
   isAuthenticated: boolean
 }
 
-/**
- * Hero section action buttons
- */
-export function HeroButtons({ isAuthenticated }: HeroButtonsProps) {
+export function HeroButtons(props: HeroButtonsProps): JSX.Element {
   const { t } = useTranslation()
-  if (isAuthenticated) {
-    return (
-      <Button size='lg' render={<Link to='/dashboard' />}>
-        {t('Go to Dashboard')} <ArrowRight className='ml-2 h-5 w-5' />
-      </Button>
-    )
-  }
+  const { status } = useStatus()
+  const docsUrl =
+    (status?.docs_link as string | undefined) || 'https://docs.newapi.pro'
+  const docsLink = docsUrl.startsWith('http') ? (
+    <a href={docsUrl} target='_blank' rel='noopener noreferrer' />
+  ) : (
+    <Link to={docsUrl} />
+  )
 
   return (
-    <>
-      <Button size='lg' render={<Link to='/sign-up' />}>
-        {t('Get Started')}
-        <ArrowRight className='ml-2 h-5 w-5' />
+    <div className='home-actions'>
+      <Button
+        className='home-primary-button'
+        render={<Link to={props.isAuthenticated ? '/dashboard' : '/sign-up'} />}
+      >
+        <ChevronRight aria-hidden='true' className='size-4' />
+        {props.isAuthenticated ? t('Go to Dashboard') : t('Get Started')}
       </Button>
-      <Button size='lg' variant='outline' render={<Link to='/sign-in' />}>
-        {t('Sign In')}
+      <Button
+        variant='secondary'
+        className='home-secondary-button'
+        render={docsLink}
+      >
+        <BookOpen aria-hidden='true' className='size-3.5' />
+        {t('Docs')}
       </Button>
-    </>
+      {!props.isAuthenticated && (
+        <Button
+          variant='secondary'
+          className='home-secondary-button'
+          render={<Link to='/pricing' />}
+        >
+          <ArrowUpRight aria-hidden='true' className='size-3.5' />
+          {t('View Pricing')}
+        </Button>
+      )}
+    </div>
   )
 }

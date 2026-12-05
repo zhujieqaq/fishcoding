@@ -16,74 +16,63 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { Settings, Zap, BarChart3 } from 'lucide-react'
+import { BarChart3, Layers3, Radio } from 'lucide-react'
+import type { JSX } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { AnimateInView } from '@/components/animate-in-view'
-
-export function HowItWorks() {
+export function HowItWorks(): JSX.Element {
   const { t } = useTranslation()
-
   const steps = [
     {
-      num: '1',
+      number: '01',
+      icon: Layers3,
       title: t('Configure'),
-      desc: t(
+      description: t(
         'Add your API keys, set up channels and configure access permissions'
       ),
-      icon: <Settings className='size-6' strokeWidth={1.5} />,
     },
     {
-      num: '2',
+      number: '02',
+      icon: Radio,
       title: t('Connect'),
-      desc: t(
+      description: t(
         'Connect through OpenAI, Claude, Gemini, and other compatible API routes'
       ),
-      icon: <Zap className='size-6' strokeWidth={1.5} />,
     },
     {
-      num: '3',
+      number: '03',
+      icon: BarChart3,
       title: t('Monitor'),
-      desc: t('Track usage, costs and performance with real-time analytics'),
-      icon: <BarChart3 className='size-6' strokeWidth={1.5} />,
+      description: t(
+        'Track usage, costs and performance with real-time analytics'
+      ),
     },
   ]
 
   return (
-    <section className='border-border/40 relative z-10 border-t px-6 py-24 md:py-32'>
-      <div className='mx-auto max-w-6xl'>
-        <AnimateInView className='mb-16 text-center md:mb-20'>
-          <p className='text-muted-foreground mb-3 text-xs font-medium tracking-widest uppercase'>
-            {t('How It Works')}
-          </p>
-          <h2 className='text-2xl font-bold tracking-tight md:text-3xl'>
-            {t('Three steps to get started')}
-          </h2>
-        </AnimateInView>
-
-        <div className='grid gap-8 md:grid-cols-3 md:gap-12'>
-          {steps.map((step, i) => (
-            <AnimateInView
-              key={step.num}
-              delay={i * 150}
-              animation='fade-up'
-              className='relative flex flex-col items-center text-center'
-            >
-              <div className='relative mb-6'>
-                <div className='text-muted-foreground border-border/50 bg-muted/30 flex size-16 items-center justify-center rounded-2xl border transition-colors'>
-                  {step.icon}
-                </div>
-                <div className='bg-foreground text-background absolute -top-2 -right-2 flex size-6 items-center justify-center rounded-full text-xs font-bold'>
-                  {step.num}
-                </div>
-              </div>
-              <h3 className='mb-2 text-base font-semibold'>{step.title}</h3>
-              <p className='text-muted-foreground max-w-[240px] text-sm leading-relaxed'>
-                {step.desc}
-              </p>
-            </AnimateInView>
-          ))}
+    <section
+      className='home-section home-workflow'
+      aria-labelledby='home-workflow-title'
+    >
+      <div className='home-container'>
+        <div className='home-section-heading'>
+          <p className='home-kicker'>{t('How It Works')}</p>
+          <h2 id='home-workflow-title'>{t('Three steps to get started')}</h2>
         </div>
+        <ol className='home-steps'>
+          {steps.map((step) => (
+            <li key={step.number} className='home-step'>
+              <span className='home-icon-tile' aria-hidden='true'>
+                <step.icon size={21} strokeWidth={1.8} />
+              </span>
+              <span className='home-step-number' aria-hidden='true'>
+                {step.number}
+              </span>
+              <h3>{step.title}</h3>
+              <p>{step.description}</p>
+            </li>
+          ))}
+        </ol>
       </div>
     </section>
   )
