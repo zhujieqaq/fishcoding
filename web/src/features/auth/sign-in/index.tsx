@@ -17,6 +17,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { Link, useSearch } from '@tanstack/react-router'
+import type { JSX } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { useStatus } from '@/hooks/use-status'
@@ -25,41 +26,29 @@ import { AuthLayout } from '../auth-layout'
 import { TermsFooter } from '../components/terms-footer'
 import { UserAuthForm } from './components/user-auth-form'
 
-export function SignIn() {
+export function SignIn(): JSX.Element {
   const { t } = useTranslation()
   const { redirect } = useSearch({ from: '/(auth)/sign-in' })
   const { status } = useStatus()
 
   return (
-    <AuthLayout>
-      <div className='w-full space-y-8'>
-        <div className='space-y-2'>
-          <h2 className='text-center text-2xl font-semibold tracking-tight sm:text-left'>
-            {t('Sign in')}
-          </h2>
-          {!status?.self_use_mode_enabled &&
-            status?.register_enabled !== false && (
-              <p className='text-muted-foreground text-left text-sm sm:text-base'>
-                {t("Don't have an account?")}{' '}
-                <Link
-                  to='/sign-up'
-                  className='hover:text-primary font-medium underline underline-offset-4'
-                >
-                  {t('Sign up')}
-                </Link>
-                .
-              </p>
-            )}
-        </div>
-
-        <UserAuthForm redirectTo={redirect} />
-
-        <TermsFooter
-          variant='sign-in'
-          status={status}
-          className='text-center'
-        />
-      </div>
+    <AuthLayout
+      accountTitle={t('Welcome back')}
+      accountDescription={t('Sign in to manage your API keys and models.')}
+    >
+      <UserAuthForm redirectTo={redirect} />
+      {!status?.self_use_mode_enabled && status?.register_enabled !== false && (
+        <p className='text-center text-sm text-slate-600 dark:text-slate-400'>
+          {t("Don't have an account?")}{' '}
+          <Link
+            to='/sign-up'
+            className='ms-1 font-medium text-[#0069e0] underline-offset-4 hover:underline dark:text-blue-400'
+          >
+            {t('Sign up now')}
+          </Link>
+        </p>
+      )}
+      <TermsFooter variant='sign-in' status={status} className='leading-5' />
     </AuthLayout>
   )
 }

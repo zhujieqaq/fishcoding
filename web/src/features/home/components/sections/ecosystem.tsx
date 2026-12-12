@@ -16,87 +16,51 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { Link } from '@tanstack/react-router'
-import { ArrowUpRight } from 'lucide-react'
-import type { JSX } from 'react'
+import { Pause, Play } from 'lucide-react'
+import { useState, type JSX } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { Button } from '@/components/ui/button'
+import { getLobeIcon } from '@/lib/lobe-icon'
 
 import { AI_MODELS } from '../../constants'
-import { IconCard } from '../icon-card'
+
+const providers = [
+  ...AI_MODELS,
+  'Meta.Color',
+  'Mistral.Color',
+  'Azure.Color',
+  'Cohere.Color',
+  'XAI',
+  'Moonshot',
+]
 
 export function Ecosystem(): JSX.Element {
   const { t } = useTranslation()
-  const models = [
-    ...AI_MODELS,
-    'Meta.Color',
-    'Mistral.Color',
-    'Azure.Color',
-    'Cohere.Color',
-    'XAI',
-    'Moonshot',
-  ]
-
+  const [paused, setPaused] = useState(false)
   return (
-    <section
-      className='home-section home-ecosystem'
-      aria-labelledby='home-ecosystem-title'
-    >
-      <div className='home-container'>
-        <div className='home-section-heading'>
-          <p className='home-kicker'>{t('Model Access')}</p>
-          <h2 id='home-ecosystem-title'>{t('Vast Range of AI Models')}</h2>
-          <p>
-            {t(
-              'Connect through OpenAI, Claude, Gemini, and other compatible API routes'
-            )}
-          </p>
-        </div>
-        <ul className='home-models'>
-          {models.map((model) => (
-            <li key={model}>
-              <IconCard iconName={model} size={30} className='home-model-card' />
-              <span>{model.replace('.Color', '')}</span>
-            </li>
-          ))}
-        </ul>
-        <p className='home-apps-caption'>
-          {t(
-            'Supports one-click configuration and perfectly adapts to NewAPI multi-protocol configuration.'
-          )}
-        </p>
-        <div className='home-apps'>
-          <Button
-            variant='outline'
-            render={
-              <a
-                href='https://cherry-ai.com'
-                target='_blank'
-                rel='noopener noreferrer'
-              />
-            }
-          >
-            Cherry Studio <ArrowUpRight aria-hidden='true' className='size-3.5' />
-          </Button>
-          <Button
-            variant='outline'
-            render={
-              <a
-                href='https://ccswitch.io'
-                target='_blank'
-                rel='noopener noreferrer'
-              />
-            }
-          >
-            CC Switch <ArrowUpRight aria-hidden='true' className='size-3.5' />
-          </Button>
-          <Button variant='ghost' render={<Link to='/pricing' />}>
-            {t('View Pricing')}
-            <ArrowUpRight aria-hidden='true' className='size-3.5' />
-          </Button>
-        </div>
+    <section className='home-ecosystem' aria-label={t('Model Access')}>
+      <div className='home-track' data-paused={paused}>
+        {[false, true].map((duplicate) => (
+          <ul key={String(duplicate)} aria-hidden={duplicate}>
+            {providers.map((icon) => (
+              <li key={icon}>
+                <span aria-hidden='true'>{getLobeIcon(icon, 18)}</span>
+                {icon.split('.')[0]}
+              </li>
+            ))}
+          </ul>
+        ))}
       </div>
+      <Button
+        variant='outline'
+        size='icon-sm'
+        className='home-track-control'
+        aria-label={paused ? t('Resume scrolling') : t('Pause scrolling')}
+        onClick={() => setPaused((value) => !value)}
+      >
+        {paused ? <Play aria-hidden='true' /> : <Pause aria-hidden='true' />}
+      </Button>
     </section>
   )
 }

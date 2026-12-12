@@ -25,16 +25,26 @@ export function Stats(): JSX.Element {
   const { t } = useTranslation()
 
   return (
-    <dl className='home-stats'>
-      {DEFAULT_STATS.map((stat) => (
-        <div key={stat.description} className='home-stat'>
-          <dt>{t(stat.description)}</dt>
-          <dd>
-            {stat.value}
-            {stat.suffix}
-          </dd>
-        </div>
-      ))}
-    </dl>
+    <section
+      className='home-dots home-metrics'
+      aria-labelledby='home-metrics-title'
+    >
+      <div className='home-container home-panel'>
+        <h2 id='home-metrics-title' className='home-panel-title'>
+          <span>{t('Overview')}</span>
+        </h2>
+        <dl className='home-stats'>
+          {DEFAULT_STATS.map((stat) => (
+            <div key={stat.description} className='home-stat'>
+              <dt>{t(stat.description)}</dt>
+              <dd>
+                {stat.value}
+                {stat.suffix}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </section>
   )
 }

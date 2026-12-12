@@ -19,6 +19,9 @@ For commercial licensing, please contact support@quantumnous.com
 import type { JSX } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { useStatus } from '@/hooks/use-status'
+import { DEFAULT_LOGO } from '@/lib/constants'
+
 import { HeroButtons } from '../hero-buttons'
 
 interface CTAProps {
@@ -27,24 +30,26 @@ interface CTAProps {
 
 export function CTA(props: CTAProps): JSX.Element {
   const { t } = useTranslation()
+  const { status } = useStatus()
 
   return (
     <section
-      className='home-section home-cta'
+      className='home-section home-cta home-dots'
       aria-labelledby='home-cta-title'
     >
       <div className='home-container'>
-        <div className='home-cta-panel'>
-          <h2 id='home-cta-title'>
-            {t('Ready to simplify')} {t('your AI integration?')}
-          </h2>
-          <p>
-            {t(
-              'Deploy your own gateway and start routing requests through your configured upstream services.'
-            )}
-          </p>
-          <HeroButtons isAuthenticated={!!props.isAuthenticated} />
-        </div>
+        <code aria-hidden='true'>
+          Tokyo · Edge 03 <span>39ms</span>
+        </code>
+        <code aria-hidden='true'>
+          <span>✓ 200 OK</span> · 0.38s
+        </code>
+        <img className='home-brand' alt='' src={status?.logo || DEFAULT_LOGO} />
+        <h2 id='home-cta-title'>
+          {t('Ready to simplify')} <strong>{t('your AI integration?')}</strong>
+        </h2>
+        <p>{t('Compatible API routes for common AI application workflows')}</p>
+        <HeroButtons isAuthenticated={!!props.isAuthenticated} />
       </div>
     </section>
   )

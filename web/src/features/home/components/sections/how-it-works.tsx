@@ -26,9 +26,9 @@ export function HowItWorks(): JSX.Element {
     {
       number: '01',
       icon: Layers3,
-      title: t('Configure'),
+      title: t('Create API Key'),
       description: t(
-        'Add your API keys, set up channels and configure access permissions'
+        'Create an API key in the dashboard and copy the base URL above into your client.'
       ),
     },
     {
@@ -51,13 +51,15 @@ export function HowItWorks(): JSX.Element {
 
   return (
     <section
-      className='home-section home-workflow'
+      className='home-section home-dots home-workflow'
       aria-labelledby='home-workflow-title'
     >
       <div className='home-container'>
         <div className='home-section-heading'>
           <p className='home-kicker'>{t('How It Works')}</p>
-          <h2 id='home-workflow-title'>{t('Three steps to get started')}</h2>
+          <h2 id='home-workflow-title'>
+            <mark>{t('Three steps to get started')}</mark>
+          </h2>
         </div>
         <ol className='home-steps'>
           {steps.map((step) => (

@@ -17,6 +17,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { Link } from '@tanstack/react-router'
+import type { JSX } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { useStatus } from '@/hooks/use-status'
@@ -25,37 +26,28 @@ import { AuthLayout } from '../auth-layout'
 import { TermsFooter } from '../components/terms-footer'
 import { SignUpForm } from './components/sign-up-form'
 
-export function SignUp() {
+export function SignUp(): JSX.Element {
   const { t } = useTranslation()
   const { status } = useStatus()
 
   return (
-    <AuthLayout>
-      <div className='w-full space-y-8'>
-        <div className='space-y-2'>
-          <h2 className='text-center text-2xl font-semibold tracking-tight sm:text-left'>
-            {t('Create an account')}
-          </h2>
-          <p className='text-muted-foreground text-left text-sm sm:text-base'>
-            {t('Already have an account?')}{' '}
-            <Link
-              to='/sign-in'
-              className='hover:text-primary font-medium underline underline-offset-4'
-            >
-              {t('Sign in')}
-            </Link>
-            .
-          </p>
-        </div>
-
-        <SignUpForm />
-
-        <TermsFooter
-          variant='sign-up'
-          status={status}
-          className='text-center'
-        />
-      </div>
+    <AuthLayout
+      accountTitle={t('Create an account')}
+      accountDescription={t(
+        'Create your first API key and start using models.'
+      )}
+    >
+      <SignUpForm />
+      <p className='text-center text-sm text-slate-600 dark:text-slate-400'>
+        {t('Already have an account?')}{' '}
+        <Link
+          to='/sign-in'
+          className='ms-1 font-medium text-[#0069e0] underline-offset-4 hover:underline dark:text-blue-400'
+        >
+          {t('Sign in now')}
+        </Link>
+      </p>
+      <TermsFooter variant='sign-up' status={status} className='leading-5' />
     </AuthLayout>
   )
 }

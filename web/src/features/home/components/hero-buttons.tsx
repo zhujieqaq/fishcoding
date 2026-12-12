@@ -17,7 +17,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { Link } from '@tanstack/react-router'
-import { ArrowUpRight, BookOpen, ChevronRight } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, BookOpen } from 'lucide-react'
 import type { JSX } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -42,13 +42,15 @@ export function HeroButtons(props: HeroButtonsProps): JSX.Element {
   return (
     <div className='home-actions'>
       <Button
+        role='link'
         className='home-primary-button'
         render={<Link to={props.isAuthenticated ? '/dashboard' : '/sign-up'} />}
       >
-        <ChevronRight aria-hidden='true' className='size-4' />
         {props.isAuthenticated ? t('Go to Dashboard') : t('Get Started')}
+        <ArrowRight aria-hidden='true' className='size-4' />
       </Button>
       <Button
+        role='link'
         variant='secondary'
         className='home-secondary-button'
         render={docsLink}
@@ -58,6 +60,7 @@ export function HeroButtons(props: HeroButtonsProps): JSX.Element {
       </Button>
       {!props.isAuthenticated && (
         <Button
+          role='link'
           variant='secondary'
           className='home-secondary-button'
           render={<Link to='/pricing' />}

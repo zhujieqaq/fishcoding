@@ -47,7 +47,10 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-async function renderHero(status: StatusData, authenticated = false): Promise<void> {
+async function renderHero(
+  status: StatusData,
+  authenticated = false
+): Promise<void> {
   client.setQueryData(STATUS_QUERY_KEY, status)
   const router = createRouter({
     routeTree: createRootRoute({
@@ -95,7 +98,8 @@ it('uses the current origin when the API address is blank and supports keyboard 
 it('retains the complete text and copy value for a long configured address', async () => {
   const user = userEvent.setup()
   const writeText = vi.spyOn(navigator.clipboard, 'writeText')
-  const url = 'https://gateway.example.com/organization/regional-routing/team-development/openai-compatible/v1/'
+  const url =
+    'https://gateway.example.com/organization/regional-routing/team-development/openai-compatible/v1/'
   await renderHero({ server_address: url })
 
   expect(screen.getByText(url)).toBeVisible()
@@ -106,16 +110,29 @@ it('retains the complete text and copy value for a long configured address', asy
 it('keeps registration and pricing links available for visitors', async () => {
   await renderHero({})
 
-  expect(screen.getByRole('link', { name: 'Get Started' })).toHaveAttribute('href', '/sign-up')
-  expect(screen.getByRole('link', { name: 'View Pricing' })).toHaveAttribute('href', '/pricing')
-  expect(screen.queryByRole('link', { name: 'Go to Dashboard' })).not.toBeInTheDocument()
+  expect(screen.getByRole('link', { name: 'Get Started' })).toHaveAttribute(
+    'href',
+    '/sign-up'
+  )
+  expect(screen.getByRole('link', { name: 'View Pricing' })).toHaveAttribute(
+    'href',
+    '/pricing'
+  )
+  expect(
+    screen.queryByRole('link', { name: 'Go to Dashboard' })
+  ).not.toBeInTheDocument()
 })
 
 it('links authenticated users to the existing dashboard instead of registration', async () => {
   await renderHero({}, true)
 
-  expect(screen.getByRole('link', { name: 'Go to Dashboard' })).toHaveAttribute('href', '/dashboard')
-  expect(screen.queryByRole('link', { name: 'Get Started' })).not.toBeInTheDocument()
+  expect(screen.getByRole('link', { name: 'Go to Dashboard' })).toHaveAttribute(
+    'href',
+    '/dashboard'
+  )
+  expect(
+    screen.queryByRole('link', { name: 'Get Started' })
+  ).not.toBeInTheDocument()
 })
 
 it('preserves the configured external documentation link', async () => {
@@ -133,4 +150,17 @@ it('preserves internal documentation routing without opening a new window', asyn
   const docs = screen.getByRole('link', { name: 'Docs' })
   expect(docs).toHaveAttribute('href', '/about')
   expect(docs).not.toHaveAttribute('target')
+})
+
+it('keeps decorative samples out of the reading order while exposing the configured endpoint', async () => {
+  await renderHero({ server_address: 'https://example.org/api' })
+  expect(screen.getByRole('heading', { level: 1 })).toHaveAccessibleName(
+    'One API for leading AI models'
+  )
+  expect(screen.queryByRole('list')).not.toBeInTheDocument()
+  expect(
+    screen.getByRole('button', {
+      name: 'Copy API URL: https://example.org/api',
+    })
+  ).toBeVisible()
 })

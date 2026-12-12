@@ -257,7 +257,7 @@ export function SignUpForm({
     <Form {...form}>
       <form
         onSubmit={form.handleSubmit(onSubmit)}
-        className={cn('grid gap-4', className)}
+        className={cn('grid grid-cols-1 gap-5', className)}
         {...props}
       >
         {/* Username Field */}
@@ -268,7 +268,11 @@ export function SignUpForm({
             <FormItem>
               <FormLabel>{t('Username')}</FormLabel>
               <FormControl>
-                <Input placeholder={t('Enter your username')} {...field} />
+                <Input
+                  autoComplete='username'
+                  placeholder={t('Enter your username')}
+                  {...field}
+                />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -290,6 +294,7 @@ export function SignUpForm({
                 />
               </FormControl>
               <PasswordStrength
+                quietWhenEmpty
                 id='sign-up-password-strength'
                 value={passwordValue}
               />
@@ -339,6 +344,7 @@ export function SignUpForm({
                     <Input
                       placeholder={t('name@example.com')}
                       type='email'
+                      autoComplete='email'
                       {...field}
                     />
                   </FormControl>
@@ -348,9 +354,11 @@ export function SignUpForm({
             />
 
             {/* Verification Code Field */}
-            <div className='flex items-end gap-2'>
-              <div className='flex-1'>
+            <div className='flex flex-wrap items-end gap-2'>
+              <div className='min-w-0 flex-[1_1_8rem]'>
                 <Input
+                  aria-label={t('Verification code')}
+                  autoComplete='one-time-code'
                   placeholder={t('Verification code')}
                   value={verificationCode}
                   onChange={(e) => setVerificationCode(e.target.value)}
@@ -358,6 +366,7 @@ export function SignUpForm({
               </div>
               <Button
                 variant='outline'
+                className='h-11 sm:h-[38px]'
                 type='button'
                 disabled={
                   isLoading ||
@@ -376,7 +385,7 @@ export function SignUpForm({
 
         {/* Turnstile */}
         {isTurnstileEnabled && (
-          <div className='mt-2'>
+          <div className='min-w-0 overflow-x-auto'>
             <Turnstile
               key={turnstileWidgetKey}
               siteKey={turnstileSiteKey}
@@ -395,7 +404,7 @@ export function SignUpForm({
         {/* Submit Button */}
         <Button
           type='submit'
-          className='mt-2 w-full justify-center gap-2'
+          className='h-11 w-full bg-[#006ee8] font-semibold text-white hover:bg-[#005fcc] sm:h-9'
           disabled={
             isLoading ||
             (requiresLegalConsent && !agreedToLegal) ||
@@ -412,7 +421,6 @@ export function SignUpForm({
             disabled={isLoading || (requiresLegalConsent && !agreedToLegal)}
             onWeChatLogin={hasWeChatLogin ? handleOpenWeChatDialog : undefined}
             isWeChatLoading={isWeChatSubmitting}
-            className='pt-2'
           />
         )}
       </form>

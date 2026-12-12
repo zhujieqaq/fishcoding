@@ -16,7 +16,14 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { Gift, ExternalLink, Loader2, Receipt, WalletCards } from 'lucide-react'
+import {
+  Gift,
+  ExternalLink,
+  Loader2,
+  Receipt,
+  ShoppingBag,
+  WalletCards,
+} from 'lucide-react'
 import { useState, useEffect } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 
@@ -34,6 +41,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from '@/components/ui/tooltip'
+import { isHttpUrl } from '@/lib/content-format'
 import { formatNumber } from '@/lib/format'
 import { cn } from '@/lib/utils'
 
@@ -142,6 +150,9 @@ export function RechargeFormCard({
     Array.isArray(waffoPayMethods) && waffoPayMethods.length > 0
   const minTopup = getMinTopupAmount(topupInfo)
   const redemptionEnabled = topupInfo?.enable_redemption !== false
+  const purchaseUrl = topupLink?.trim() ?? ''
+  const canBuyCode =
+    redemptionEnabled && purchaseUrl !== '' && isHttpUrl(purchaseUrl)
 
   if (loading) {
     return (
@@ -197,7 +208,9 @@ export function RechargeFormCard({
   return (
     <TitledCard
       title={t('Add Funds')}
-      description={t('Choose an amount and payment method')}
+      description={
+        hasAnyTopup ? t('Choose an amount and payment method') : undefined
+      }
       icon={<WalletCards className='h-4 w-4' />}
       iconTone='success'
       disableHoverEffect
@@ -217,7 +230,7 @@ export function RechargeFormCard({
       contentClassName='space-y-4 sm:space-y-6'
     >
       {/* Online Topup Section */}
-      {hasAnyTopup ? (
+      {hasAnyTopup && (
         <div className='space-y-4 sm:space-y-6'>
           {hasConfigurableTopup && (
             <>
@@ -487,7 +500,8 @@ export function RechargeFormCard({
             </>
           )}
         </div>
-      ) : (
+      )}
+      {!hasAnyTopup && redemptionEnabled && !canBuyCode && (
         <Alert>
           <AlertDescription>
             {t(
@@ -513,18 +527,53 @@ export function RechargeFormCard({
           </div>
         )}
 
+      {canBuyCode && (
+        <div className='flex flex-col gap-4 rounded-xl border border-blue-200 bg-blue-50 p-4 sm:flex-row sm:items-center sm:justify-between sm:px-5 dark:border-blue-400/25 dark:bg-blue-500/10'>
+          <div className='flex min-w-0 items-center gap-3'>
+            <IconBadge
+              size='lg'
+              className='bg-blue-100 text-blue-700 dark:bg-blue-400/15 dark:text-blue-300'
+            >
+              <ShoppingBag />
+            </IconBadge>
+            <div className='min-w-0 space-y-1'>
+              <h3 className='font-semibold text-slate-950 dark:text-slate-50'>
+                {t('Need a redemption code?')}
+              </h3>
+              <p className='text-sm text-slate-600 dark:text-slate-300'>
+                {t(
+                  'After purchase, return here and enter your code to add funds.'
+                )}
+              </p>
+            </div>
+          </div>
+          <Button
+            role='link'
+            render={
+              <a href={purchaseUrl} target='_blank' rel='noopener noreferrer' />
+            }
+            className='h-auto min-h-11 w-full gap-2 rounded-[10px] bg-blue-600 px-5 py-2 font-semibold whitespace-normal text-white shadow-sm sm:w-auto sm:max-w-1/2 [a]:hover:bg-blue-700'
+          >
+            {t('Buy a redemption code')}
+            <ExternalLink aria-hidden='true' />
+          </Button>
+        </div>
+      )}
+
       {/* Redemption Code Section */}
       {redemptionEnabled ? (
-        <div className='space-y-2.5 border-t pt-4 sm:space-y-3 sm:pt-6'>
+        <div
+          className={cn(
+            'space-y-2.5 sm:space-y-3',
+            !canBuyCode && 'border-t pt-4 sm:pt-6'
+          )}
+        >
           <div className='flex items-center gap-2'>
             <IconBadge tone='warning' size='xs'>
               <Gift />
             </IconBadge>
-            <Label
-              htmlFor='redemption-code'
-              className='text-muted-foreground text-xs font-medium tracking-wider uppercase'
-            >
-              {t('Have a Code?')}
+            <Label htmlFor='redemption-code' className='text-sm font-medium'>
+              {t('Redemption Code')}
             </Label>
           </div>
           <div className='grid grid-cols-[minmax(0,1fr)_auto] gap-2'>
@@ -545,20 +594,6 @@ export function RechargeFormCard({
               {t('Redeem')}
             </Button>
           </div>
-          {topupLink && (
-            <p className='text-muted-foreground text-xs'>
-              {t('Need a redemption code?')}{' '}
-              <a
-                href={topupLink}
-                target='_blank'
-                rel='noopener noreferrer'
-                className='inline-flex items-center gap-1 underline-offset-4 hover:underline'
-              >
-                {t('Get one here')}
-                <ExternalLink className='h-3 w-3' />
-              </a>
-            </p>
-          )}
         </div>
       ) : (
         <Alert className='border-t'>
